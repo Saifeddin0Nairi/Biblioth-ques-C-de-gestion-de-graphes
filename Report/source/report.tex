@@ -1,0 +1,387 @@
+% report.tex - build from this directory with:  latexmk -lualatex report.tex
+% The figures come from figures.py and must exist in ../figures.
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=22mm,textwidth=112mm,marginparsep=8mm,marginparwidth=46mm,top=19mm,bottom=21mm,footskip=11mm]{geometry}
+\usepackage[french,main=english]{babel}
+\usepackage{fontspec,unicode-math}
+\usepackage{xcolor,graphicx,booktabs,array,tabularx,ragged2e,titlesec,caption,marginnote,enumitem,fancyhdr,multicol,csquotes,microtype,listings}
+\microtypesetup{verbose=silent}
+\usepackage[style=ieee,backend=biber,maxbibnames=6,minbibnames=1,doi=true,isbn=false,url=true]{biblatex}
+\usepackage[hidelinks]{hyperref}
+\addbibresource{references.bib}
+
+% ---------- type ----------
+\setmainfont{CrimsonPro}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setsansfont{AtkinsonHyperlegibleNext}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setmonofont{AtkinsonHyperlegibleMono}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,Scale=0.84]
+\setmathfont{texgyretermes-math.otf}
+% letters and digits of formulas come from the text font, the rest from TeX Gyre Termes Math
+\DeclareSymbolFont{crimsonit}{TU}{\rmdefault}{m}{it}
+\DeclareSymbolFont{crimsonup}{TU}{\rmdefault}{m}{n}
+\makeatletter
+\AtBeginDocument{%
+  \count@=65 \loop \Umathcode\count@=7 \symcrimsonit \count@ \advance\count@ 1 \ifnum\count@<91 \repeat
+  \count@=97 \loop \Umathcode\count@=7 \symcrimsonit \count@ \advance\count@ 1 \ifnum\count@<123 \repeat
+  \count@=48 \loop \Umathcode\count@=7 \symcrimsonup \count@ \advance\count@ 1 \ifnum\count@<58 \repeat}
+\renewcommand\normalsize{\@setfontsize\normalsize{10.6}{14.1}%
+  \abovedisplayskip 7pt plus 2pt minus 2pt \belowdisplayskip\abovedisplayskip
+  \abovedisplayshortskip 4pt plus 2pt \belowdisplayshortskip 5pt plus 2pt}
+\makeatother
+\definecolor{ink}{HTML}{17212B}
+\definecolor{ink2}{HTML}{55616D}
+\definecolor{rule}{HTML}{C3CCD4}
+\definecolor{mat}{HTML}{2374D8}
+\definecolor{lst}{HTML}{EE6F2A}
+\definecolor{alg}{HTML}{008A73}
+\color{ink}
+\setlength{\parindent}{1.1em}
+\frenchspacing
+\newcommand{\note}{\sffamily\fontsize{8.1}{10.9}\selectfont\color{ink2}}
+\newcommand{\tab}{\sffamily\fontsize{8.4}{11.2}\selectfont}
+\NewDocumentCommand{\us}{}{\textunderscore\allowbreak}
+\NewDocumentCommand{\code}{m}{{\ttfamily\let\_\us #1}}
+\newcommand{\dotc}[1]{\textcolor{#1}{\raisebox{.12ex}{\rule{0pt}{1ex}\smash{\fontsize{11}{8}\selectfont•}}}\,}
+
+% ---------- headings ----------
+\titleformat{\section}{\fontsize{16}{19}\bfseries}{\thesection}{.62em}{}
+\titleformat{\subsection}{\fontsize{11.6}{14}\bfseries}{\thesubsection}{.55em}{}
+\titleformat{\paragraph}[runin]{\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{6pt plus 2pt}{.3em}
+\titlespacing*{\section}{0pt}{15pt plus 4pt minus 2pt}{4.5pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 3pt minus 1pt}{2pt}
+
+% ---------- margin column, floats, footer ----------
+\newlength{\full}\setlength{\full}{166mm}
+\renewcommand*{\raggedleftmarginnote}{\raggedright}
+\renewcommand*{\raggedrightmarginnote}{\raggedright}
+\newcommand{\fact}[3][0pt]{\marginnote{{\fontsize{20}{21}\bfseries\color{ink}#2\par}\vspace{1.5pt}{\note #3\par}}[#1]}
+\newcommand{\side}[2][0pt]{\marginnote{{\note #2\par}}[#1]}
+\newcommand{\wide}[1]{\noindent\makebox[\textwidth][l]{\includegraphics[width=\full]{../figures/#1}}}
+\DeclareCaptionFont{cap}{\sffamily\fontsize{8.3}{11.2}\selectfont}
+\captionsetup{font=cap,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false,skip=6pt}
+\setlength{\textfloatsep}{15pt plus 3pt minus 3pt}
+\setlength{\floatsep}{13pt plus 3pt minus 2pt}
+\setlength{\intextsep}{13pt plus 3pt minus 2pt}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.7}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.8}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{Z}{>{\raggedright\arraybackslash}X}
+\setlength{\aboverulesep}{2.6pt}\setlength{\belowrulesep}{3pt}\setlength{\heavyrulewidth}{.7pt}\setlength{\lightrulewidth}{.4pt}
+\setlist{leftmargin=1.5em,itemsep=2pt,topsep=4pt,parsep=0pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhfoffset[R]{54mm}
+\fancyfoot[L]{\sffamily\fontsize{7.8}{10}\selectfont\color{ink2}Graphs in C: four representations behind one interface}
+\fancyfoot[R]{\sffamily\fontsize{7.8}{10}\selectfont\color{ink2}\thepage}
+\renewcommand*{\bibfont}{\sffamily\fontsize{7.9}{10.4}\selectfont}
+\setlength{\bibitemsep}{2.6pt}
+\DeclareFieldFormat[misc]{title}{\mkbibquote{#1\isdot}}
+\appto{\bibsetup}{\interlinepenalty=10000\relax}
+\hypersetup{pdftitle={Graphs in C: four representations behind one interface},pdfauthor={Saif Eddin Nairi},
+  pdfsubject={Design, verification and measurement of a C11 graph library},
+  pdfkeywords={graph data structures, adjacency matrix, adjacency list, shortest paths, differential testing, memory locality, attack graphs},pdflang={en}}
+\newenvironment{keep}[1][\textwidth]{\par\noindent\minipage{#1}}{\endminipage\par}
+\lstset{language=C,basicstyle=\ttfamily\fontsize{9.6}{12.6}\selectfont,keywordstyle=\bfseries,commentstyle=\color{ink2},columns=fullflexible,keepspaces=true,showstringspaces=false,aboveskip=7pt,belowskip=6pt}
+\hyphenation{Grapheliste Graphematrice}
+
+\begin{document}
+\thispagestyle{fancy}
+
+% ---------- title ----------
+\newcommand{\widetext}[1]{\noindent\makebox[\textwidth][l]{#1}\par}
+\widetext{\sffamily\fontsize{8.6}{11}\selectfont\color{ink2}Project report\quad·\quad Graphs and Algorithms\quad·\quad Research Master in Software Engineering}
+\vspace{6mm}
+\widetext{\fontsize{37}{38}\selectfont\bfseries Graphs in C}
+\vspace{2.6mm}
+\widetext{\fontsize{14.8}{18}\selectfont Four representations behind one interface: design, verification and measurement}
+\vspace{4mm}
+\widetext{\sffamily\fontsize{9.6}{12}\selectfont\textbf{Saif Eddin Nairi}\quad\color{ink2}December 2026}
+\vspace{5mm}
+
+\begin{figure}[h!]
+\wide{banner.pdf}
+\caption{One network and its two storage schemes, drawn to the same scale: area is proportional to bytes. Row~$i$ of the matrix and list~$i$ both describe the neighbours of vertex~$i$; the row of one vertex is marked. The space lost by the memory allocator is not drawn (Section~\ref{sec:memory}).}
+\label{fig:banner}
+\end{figure}
+
+% ---------- abstract ----------
+\marginnote{{\note\selectlanguage{french}\textbf{\color{ink}Résumé.} Un graphe peut être stocké sous forme de matrice ou de listes, avec ou sans poids. Ce rapport étudie une bibliothèque C11 qui réalise ces quatre combinaisons derrière une même interface et s'en sert pour les parcours en profondeur et en largeur, la connexité et l'algorithme de Dijkstra. Trois résultats ressortent : les algorithmes n'utilisent que deux des quinze fonctions de l'interface ; les listes sont plus compactes que la matrice tant que moins de 12,5\,\% des arcs possibles existent ; 148~millions de comparaisons automatiques ont révélé un défaut, désormais corrigé. Une étude de cas en cybersécurité illustre l'usage de la bibliothèque.\par}}[0pt]
+\noindent\textbf{Abstract.} A graph can be stored as a matrix or as lists, with or without weights. This report studies a C11 library that implements the four combinations behind one set of function names, and uses it to run depth-first search, breadth-first search, connectivity tests and Dijkstra's algorithm. Three results stand out. First, every algorithm depends on only two of the fifteen interface functions, so a shared neighbour iterator would be enough to run them on all four structures. Second, lists use less memory than a matrix only while fewer than 12.5\,\% of the possible arcs exist, because each arc occupies 32~bytes on the heap. Third, 148~million automatic comparisons exposed one defect, an incomplete weight update on undirected graphs, which has been corrected. A case study on a small computer network shows how the same functions find the cheapest attack path and measure the effect of a countermeasure. The report ends with a ranked list of improvements.
+
+\medskip
+\noindent{\sffamily\fontsize{8.6}{11.6}\selectfont\textbf{Keywords:} graph data structures, adjacency matrix, adjacency list, shortest paths, differential testing, memory locality, attack graphs.\par}
+
+\section{Introduction}
+\side{Code, test, data and figures:\\ \href{https://github.com/Saifeddin0Nairi/Biblioth-ques-C-de-gestion-de-graphes}{github.com/Saifeddin0Nairi/\\Biblioth-ques-C-de-\\gestion-de-graphes}}%
+Roads, web pages, friendships and network links have little in common except their shape: things, and connections between things. A graph keeps only that shape, so an algorithm written for graphs applies to all of them. The graphs can be large. In a survey of 89 users, graphs with more than a billion edges belonged to organisations of every size, and scalability was the most pressing difficulty~\cite{sahu2017}. A later report by the research community sets out what graph processing must do to keep succeeding over the next decade~\cite{sakr2021}.
+
+Before an algorithm can run, the graph must be stored, and the choice of storage decides what is fast and what fits in memory. The project studied here makes that choice explicit. The assignment asked for four C libraries, which store unweighted and weighted graphs as matrices and as lists, and for four classical algorithms on top of them: depth-first search (DFS), breadth-first search (BFS), connectivity and Dijkstra's shortest paths.
+
+This report takes the finished library as its object of study and asks three questions.
+\begin{description}[leftmargin=2.1em,labelwidth=1.5em,labelsep=.6em,font=\normalfont\bfseries]
+\item[Q1] Design: how much of the code depends on the way a graph is stored?
+\item[Q2] Correctness: can the results be trusted, and how is that shown?
+\item[Q3] Cost: which representation suits which graph?
+\end{description}
+
+\noindent The answers rest on a reading of the code, on a test that compares the libraries with each other and with independent reference algorithms, and on measurements. The test, the measurements and the figures can be reproduced with the commands given at the end.
+
+\section{Background}
+A graph $G=(V,E)$ is a set $V$ of vertices and a set $E\subseteq V\times V$ of arcs. In cost formulas, $V$ and $E$ also denote the sizes of these sets. The \emph{density} $E/V^2$ is the share of possible arcs that exist. An undirected edge is stored as two arcs, one in each direction. In a weighted graph each arc carries a positive integer, its weight.
+
+Textbooks describe two main ways to store a graph~\cite{cormen2022}. An \emph{adjacency matrix} has one cell for every ordered pair of vertices. An \emph{adjacency list} keeps, for every vertex, the chain of its neighbours.
+\side{An amortised cost is an average over a long series of operations. Growing a structure is expensive, but it happens rarely.}
+Table~\ref{tab:cost} gives the cost of each operation in this library, derived from its code. The matrix answers questions about one pair of vertices at once; the lists answer questions about one vertex in time proportional to its number of neighbours.
+
+\begin{table}[b]
+\caption{Cost of each operation as implemented. $d$ is the number of arcs that leave the vertex; $\star$ marks an amortised cost.}
+\label{tab:cost}
+\tab
+\begin{tabularx}{\textwidth}{@{}Yll@{}}
+\toprule
+\textbf{Operation} & \dotc{mat}\textbf{matrix} & \dotc{lst}\textbf{lists}\\
+\midrule
+add a vertex & $O(V)\,\star$ & $O(1)\,\star$\\
+delete a vertex & $O(V)$ & $O(V+E)$\\
+add an arc & $O(1)$ & $O(1)$\\
+find, change or delete an arc & $O(1)$ & $O(d)$\\
+out-degree, or visit all neighbours & $O(V)$ & $O(d)$\\
+in-degree & $O(V)$ & $O(V+E)$\\
+memory, in bytes on a 64-bit machine & $4V^2+8V$ & $32E+8V$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Established libraries hide this choice in different ways. The Boost Graph Library writes each algorithm once, against an abstract interface that many structures can satisfy~\cite{siek2002}. igraph~\cite{csardi2006} and NetworkX~\cite{hagberg2008} offer a large collection of algorithms on top of one storage format. The library studied here is far smaller. Its interest is that the four basic layouts sit side by side, under one vocabulary, in 1,251 lines of C.
+
+\section{Architecture}
+\label{sec:architecture}
+Figure~\ref{fig:architecture} shows one graph at the four levels of the library. At the bottom, \emph{memory} holds rows of cells or separate nodes. Four \emph{structures} give a meaning to these bytes, and an \emph{interface} of public functions covers each structure. The \emph{algorithms} at the top reach the graph through this interface, with one exception that Section~\ref{sec:waist} describes.
+
+\begin{figure}[t]
+\wide{architecture.pdf}
+\caption{Architecture of the library: one graph at four depths. All values are computed by the library. An arc is drawn wide at its source and narrow at its destination. In every figure, blue stands for a matrix, orange for lists and green for what an algorithm computes; dark tones are weighted. The two filled dots on the left of the weighted libraries are their weight functions.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{One vocabulary}
+\fact{54 functions, 15~names}{Learn one library and you know the other three.}
+Each library is one header and one source file. Every function name joins a prefix, which names the library, and a suffix, which names the operation: \code{graphe\_matrice\_ajouter\_arc} and \code{graphe\_liste\_ajouter\_arc} add an arc to two different structures. The four libraries export 54 functions but only 15 different suffixes (Figure~\ref{fig:interface}). Twelve exist everywhere, two handle weights, and one, \code{voisins}, exists only for lists.
+
+This regularity is a convention, which a C compiler cannot check, and it slips twice. \code{obtenir\_poids} returns the weight for a matrix but writes it through a pointer for a list, and \code{existe\_arc} promises to leave the graph unchanged (\code{const}) for a matrix only. The test of Section~\ref{sec:verification} checks what matters most: that equal names have equal effects.
+
+\subsection{A narrow waist}
+\label{sec:waist}
+\fact{2 of 15}{functions are enough to run every algorithm: \code{ordre} and \code{voisins}.}
+Figure~\ref{fig:interface} redraws the interface as a transit map: each line is a library and each station is a function. The lines of the two list libraries continue to the algorithms, which need only two of the stations: \code{ordre}, which gives the number of vertices, and \code{voisins}, which gives the neighbours of one vertex. This shape is known as an hourglass~\cite{beck2019}: a small interface in the middle, many uses above it and many implementations below it. The narrower the waist, the less a new structure must provide before every algorithm can run on it.
+
+\begin{figure}[t]
+\wide{interface.pdf}
+\caption{The public interface as a transit map. A capsule covers the libraries that offer the function; the number after each name counts the functions of the library. The two filled stations are the only ones used by the algorithms, in green.}
+\label{fig:interface}
+\end{figure}
+
+The waist is not yet complete. The matrix libraries have no \code{voisins}, so no algorithm can run on a matrix today. For lists, \code{voisins} returns a pointer to an internal node, which the algorithm then follows by itself. Every traversal contains this loop:
+\begin{keep}
+\begin{lstlisting}
+ArcListe *voisin = graphe_liste_voisins(g, v);
+while (voisin) {
+    int u = voisin->dest;        /* reads the node */
+    ...                          /* uses u */
+    voisin = voisin->suivant;    /* follows the chain */
+}
+\end{lstlisting}
+\end{keep}
+\noindent The answer to Q1 is therefore precise: the algorithms depend on the representation at one point, the visit of the neighbours of a vertex. Section~\ref{sec:next} proposes to close that gap.
+
+\section{Representations and memory}
+\label{sec:memory}
+\subsection{Bytes per arc}
+\fact{12.5\,\%}{of the possible arcs: below this density lists are smaller, above it the matrix is.}
+The matrix stores one 4-byte integer per pair of vertices, whether the arc exists or not: $4V^2$ bytes. A list stores one node per arc. The node of \code{GrapheListe} holds a 4-byte destination and an 8-byte pointer, and alignment adds 4 unused bytes, which makes 16. The node of \code{GrapheValueListe} puts the weight in exactly these 4 bytes, so on a 64-bit machine \emph{the weight costs nothing}. The memory allocator (glibc) then reserves 32 bytes for each node. Both structures need the same memory when
+\[ 32\,E = 4\,V^2, \qquad\text{that is, when}\qquad \frac{E}{V^2}=\frac{4}{32}=12.5\,\%. \]
+Counting the nodes alone, the limit would be 25\,\%: half of the memory of a list is overhead.
+
+\side{\code{creer} takes an initial capacity. Passing the final number of vertices avoids both the copies and the unused cells.}
+Both structures double their capacity when they are full. A list then copies an array of pointers, but a matrix grows in both directions. Just after it grows, up to three quarters of its cells are unused, and lists remain the smaller choice up to a density of 50\,\%.
+
+\subsection{Deleting a vertex}
+Vertices are numbered from 0 without gaps, because a number is also a position in an array. Deleting a vertex would leave a hole, so the library moves the last vertex into it (Figure~\ref{fig:deletion}). The matrix copies one row and one column. The lists are read once from end to end, to drop the arcs that led to the deleted vertex and to rename the arcs that led to the last one. The choice is sound but visible from outside: \emph{after a deletion, a number noted earlier may denote another vertex}. The calling program must follow the change, as the case study of Section~\ref{sec:case} does.
+
+\begin{figure}[t]
+\noindent\includegraphics[width=\textwidth]{../figures/deletion.pdf}
+\caption{Deleting vertex 1 with \code{supprimer\_sommet}. The last vertex takes the freed number, so its row and column, or its list, change place (shaded).}
+\label{fig:deletion}
+\end{figure}
+
+\section{Algorithms}
+\label{sec:algorithms}
+Figure~\ref{fig:traversals} runs the three traversals on the network of Figure~\ref{fig:banner}. They share one skeleton: take a discovered vertex, look at its neighbours, repeat. They differ only in the vertex they take next. Depth-first search takes the most recent one, breadth-first search the oldest, and Dijkstra's algorithm the cheapest.
+
+\begin{figure}[t]
+\wide{traversals.pdf}
+\caption{Three traversals of one network of 64 vertices, from the same source (circle). Colour shows what the library computed for each vertex; black lines show the tree it followed, thicker where more vertices depend on them. Weights are lengths, divided by five on the outlined road.}
+\label{fig:traversals}
+\end{figure}
+
+\paragraph{Depth-first search} is recursive and restarts from every vertex not yet visited. On an undirected graph each restart reveals one connected component~\cite{hopcroft1973}.
+\side{Each level of recursion uses the call stack. Compiled without optimisation, a path of about 130,000 vertices exhausts the usual 8~MB.}
+New arcs are inserted at the head of a list, so the neighbours of a vertex are visited in the reverse of their insertion order.
+
+\paragraph{Breadth-first search} keeps discovered vertices in a queue, so it reaches them in order of distance~\cite{moore1959}. It returns the number of hops to each vertex, or $-1$ if no path exists. Both connectivity tests use it. A graph is connected if one search from vertex 0 reaches every vertex. A directed graph is strongly connected if a search from \emph{every} vertex does. Tarjan's algorithm would settle the second question in a single depth-first search and also list the components~\cite{tarjan1972}.
+
+\begin{table}[t]
+\caption{The five algorithms. All need $O(V)$ additional memory.}
+\label{tab:algorithms}
+\tab
+\begin{tabularx}{\textwidth}{@{}lYl@{}}
+\toprule
+\textbf{Function} & \textbf{Answer} & \textbf{Time}\\
+\midrule
+\code{dfs\_composantes\_connexes} & connected components & $O(V+E)$\\
+\code{bfs\_distances} & hops from one source & $O(V+E)$\\
+\code{graphe\_liste\_est\_connexe} & yes or no & $O(V+E)$\\
+\code{graphe\_liste\_est\_fortement\_connexe} & yes or no & $O(V(V+E))$\\
+\code{dijkstra} & lowest costs and paths & $O(V^2+E)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Dijkstra's algorithm} repeatedly selects the unvisited vertex with the lowest known cost, then checks whether its arcs offer cheaper routes to its neighbours~\cite{dijkstra1959}.
+\side{The constant $10^9$ stands for “no path”, so weights and distances must stay below it.}
+Weights are positive, and the library refuses any other, so the cost of a selected vertex is final: every other route to it would first pass through a vertex that costs at least as much. The selection scans the whole array, hence $O(V^2+E)$. A heap lowers this bound to $O((V+E)\log V)$, and a Fibonacci heap to $O(E+V\log V)$~\cite{fredman1987}. The problem is still active: the sorting barrier behind these bounds fell only in 2025~\cite{duan2025}.
+
+\section{Verification}
+\label{sec:verification}
+\subsection{Method}
+\fact{148,151,405}{comparisons in one run of the test, in less than a second.}
+The code compiles without warnings under GCC and Clang (\code{-Wall} \code{-Wextra}). Valgrind and the address and undefined-behaviour sanitisers report no error, and the example program frees each of its 35 allocations. Such tools find crashes and leaks, not wrong answers. For those, the report uses \emph{differential testing}~\cite{mckeeman1998}: give the same input to several programs that should agree, and look for any disagreement. Four libraries with one vocabulary are ideal subjects.
+
+The test has two parts. The first applies 400 random sequences of 300 operations to the four libraries at once, starting from a capacity of one so that every structure must grow. After each operation it compares everything that can be observed (order, arcs, weights, degrees) with a plain reference model. The second runs the algorithms on 2,000 random graphs. It compares distances with the Floyd–Warshall algorithm and components with a union–find structure, and it checks that each predecessor lies on a shortest path.
+
+\subsection{A defect found and corrected}
+\side{The defect was in \code{graphe\_value\_liste\_modifier\_poids}. The correction and the test are both in the repository: undo the first and the second fails.}
+The first run failed: 38,454 comparisons disagreed, all on weights in undirected graphs stored as lists. An undirected edge is stored twice, once in the list of each end, and \code{modifier\_poids} changed only one copy, so one edge had two weights. On the path 0–1–2 with weights 10 and 1, lowering the first weight to 3 gave a cost of 4 from 0 to 2, but still 11 from 2 to 0. The example program never changes a weight, so it could not show this. After the correction the same run finds no disagreement, which answers Q2 as far as testing can.
+
+Two limits remain. The graphs tested have at most 24 vertices. Repeated arcs and loops are left out, because the libraries treat them differently: the same arc added twice fills one cell of a matrix but creates two nodes in a list.
+
+\section{Measurements}
+\label{sec:measurements}
+Measurements ran on one core of an Intel Xeon at 2.3~GHz (virtual machine, 2~MiB of second-level cache), under Linux, with GCC~13.3 at \code{-O2} and glibc~2.39. The graphs are directed, random, and built from a fixed seed. Each time is the median of nine samples of at least 20~ms. The series ran three times: times for Dijkstra's algorithm varied by less than 2\,\%, and the least stable value by 24\,\%, so small ratios mean little.
+
+\begin{figure}[t]
+\wide{measurements.pdf}
+\caption{Memory, traversal time and query time. All scales are logarithmic. Data: \code{Evaluation/results}.}
+\label{fig:measurements}
+\end{figure}
+
+\paragraph{Memory follows the model.} With 1,000 vertices the matrix always takes 4.02~MB. The lists take 0.07~MB at a density of 0.2\,\% (57 times less) and 32~MB for a complete graph (8 times more). Both are equal at 12.5\,\%, as predicted.
+
+\paragraph{No structure wins every query.} With 16 arcs per vertex, testing one arc takes 2~ns in a matrix and 35~ns in a list. Counting the arcs that leave a vertex takes 13~ns in a list and 0.6~µs in a matrix. Counting the arcs that enter it is slow in both: 7.6~µs in a matrix, whose column crosses 2,000 separate rows, and 53~µs in lists, which must be read completely.
+
+\paragraph{The linear scan dominates Dijkstra's algorithm.}
+\fact[-2pt]{394×}{longer than a breadth-first search of the same size: the price of a linear scan at 32,000 vertices.}
+At 32,000 vertices and 256,000 arcs, breadth-first search takes 5.2~ms and Dijkstra's algorithm 2.05~s. The scan performs up to $V^2$ steps, and each step also slows down as the arrays grow, from 0.8~ns at 1,000 vertices to 2.0~ns at 32,000.
+
+\paragraph{Memory order matters as much as memory size.}
+\fact[-2pt]{2.1×}{faster search on the same graph when its arcs are inserted grouped by source.}
+The cost of a breadth-first search per arc is not constant. With arcs inserted in random order it rises from 1.5~ns at 1,000 vertices to 17.5~ns at 32,000, where the lists (8~MB) no longer fit in the second-level cache. Inserting the arcs of each vertex together puts the nodes of a list side by side. The search then takes 8.4~ns per arc at 32,000 vertices, for the same distances. This agrees with published gains of up to a factor of two for structures that avoid scattered nodes~\cite{park2004}.
+
+In answer to Q3: use lists for sparse graphs and for traversals, and a matrix for dense graphs or when the program mostly tests single arcs.
+
+\section{Why graphs matter}
+\subsection{Four questions that keep returning}
+The algorithms are short, yet each one answers a question that large systems ask every day (Table~\ref{tab:impact}). At that scale the methods become approximate, parallel or incremental, but the questions stay the same.
+
+Existing libraries answer these questions with less code. Building one by hand shows what they decide for their users: which operations are cheap, how many bytes an arc costs, and what else changes when a vertex is deleted. Every program that stores a graph makes these choices, knowingly or not.
+
+\begin{table}[t]
+\caption{One question, one graph, one function, one system.}
+\label{tab:impact}
+\tab
+\noindent\makebox[\textwidth][l]{\begin{tabularx}{\full}{@{}L{34mm}L{33mm}L{33mm}Z@{}}
+\toprule
+\textbf{Question} & \textbf{Graph} & \textbf{In this library} & \textbf{In practice}\\
+\midrule
+Which route is cheapest? & routers and links, weighted by link cost & \code{dijkstra} & Each OSPF router builds a tree of shortest paths with itself as the root, by Dijkstra's algorithm~\cite{moy1998}.\\
+\addlinespace[3pt]
+How many steps apart? & people and friendships & \code{bfs\_distances} & 721 million Facebook users, joined by 69 billion links, are 4.74 hops apart on average~\cite{backstrom2012}.\\
+\addlinespace[3pt]
+Can I get there and back? & pages and hyperlinks & \code{graphe\_liste\_est\_ fortement\_connexe} & In a crawl of about 203 million web pages, the strongly connected core holds about 56 million~\cite{broder2000}.\\
+\addlinespace[3pt]
+How would an attacker get there? & machines, accounts and permissions & \code{dijkstra}\newline\code{supprimer\_arc} & In one organisation, removing well-chosen permissions cut by 96\,\% the machines able to start a large identity attack~\cite{dunagan2009}.\\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\subsection{Case study: the cheapest attack path}
+\label{sec:case}
+In an attack graph, a vertex is a machine or an account, an arc is a move open to an attacker, and a weight estimates its effort. Such graphs were generated automatically for small networks in 2002~\cite{sheyner2002}, then for networks of a thousand machines~\cite{ou2006}; tools such as BloodHound now apply the idea to directory services~\cite{bloodhound}. Figure~\ref{fig:attack} applies the library to an invented network.
+
+\begin{figure}[t]
+\wide{attack.pdf}
+\caption{Cheapest path from the attacker to the domain controller, and the detours left by two countermeasures. The network and the efforts are illustrative. Program: \code{Evaluation/attack\_path.c}.}
+\label{fig:attack}
+\end{figure}
+
+\code{dijkstra} finds a path of effort 12 in five moves, through the mail server, a workstation, the helpdesk PC and the jump host. \code{bfs\_distances} finds that three moves are enough, but that route costs 17: the shortest path is not the easiest one.
+\fact{+5 or +6}{the effort added by forbidding one move, or by removing a whole server.}
+Each countermeasure is one deletion followed by a new run of \code{dijkstra}. Forbidding a single move, from the helpdesk PC to the jump host, raises the effort from 12 to 17. Isolating the whole jump host raises it to 18, only one more, although it costs the organisation a server. A security team that must choose what to fix first needs this kind of comparison.
+
+\section{Synthesis and next steps}
+\label{sec:next}
+Table~\ref{tab:next} gathers the findings and turns each one into a next step, ranked by expected benefit for the effort.
+
+Step 2 closes the gap described in Section~\ref{sec:waist}. One function per library, for example \code{suivant(g, v, \&position, \&dest, \&poids)}, would return the next neighbour of a vertex. It would hide the nodes of the lists from the algorithms, and give the matrices the function they lack.
+
+\begin{table}[t]
+\caption{From findings to next steps. Impact and effort are the author's estimates.}
+\label{tab:next}
+\tab
+\noindent\makebox[\textwidth][l]{\begin{tabularx}{\full}{@{}l@{\hspace{2.5mm}}L{72mm}Yll@{}}
+\toprule
+& \textbf{Finding} & \textbf{Next step} & \textbf{Impact} & \textbf{Effort}\\
+\midrule
+1 & The differential test found a defect that the example program missed & Run \code{check.c} automatically at every change & high & low\\
+\addlinespace[2pt]
+2 & Every algorithm uses only \code{ordre} and \code{voisins}, but matrices have no \code{voisins} and lists expose their nodes & One neighbour iterator shared by the four libraries, used by every algorithm & high & medium\\
+\addlinespace[2pt]
+3 & Dijkstra's algorithm takes 2.05~s on 32,000 vertices & A binary heap: about 240 times fewer elementary steps at that size & high & medium\\
+\addlinespace[2pt]
+4 & An arc takes 32 bytes, of which 4 to 8 are information & A compact read-only format (compressed sparse row), with 4 to 8 bytes per arc & high & medium\\
+\addlinespace[2pt]
+5 & Recursion limits how deep a search can go & Depth-first search with an explicit stack & medium & low\\
+\addlinespace[2pt]
+6 & Libraries differ on repeated arcs and loops; \code{degre} counts only outgoing arcs in directed graphs & State one rule in the headers, then test it & medium & low\\
+\addlinespace[2pt]
+7 & Strong connectivity is tested, but the components are not listed & Tarjan's algorithm: one search instead of $V$ & medium & medium\\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\paragraph{Limits of this study.} Times come from one machine and one compiler. The random graphs have almost equal degrees, while real networks often have a few very connected vertices. The Windows version compiles with \mbox{MinGW-w64} but was not run for this report. The attack network is invented, and estimating real efforts is the hard part of such a study.
+
+\section{Conclusion}
+The project stores graphs in four ways and runs classical algorithms on them; this report examined what that choice changes. The algorithms depend on the representation at a single point, the visit of neighbours, which makes the library easy to extend (Q1). A test of 148~million comparisons found one defect, now corrected (Q2). Lists suit sparse graphs and traversals, the matrix suits dense graphs and tests of single arcs, and the two need the same memory at a density of 12.5\,\% (Q3). The most useful next step is a neighbour iterator shared by the four libraries: every algorithm could then run on every structure, and the comparison could extend to the algorithms.
+
+\section*{Reproducing the results}
+\noindent From the root of the repository, these commands start the test of Section~\ref{sec:verification}, the measurements of Section~\ref{sec:measurements} (then \code{parcours}, \code{requetes} and \code{localite} in place of \code{memoire}) and the case study of Section~\ref{sec:case}, then redraw the figures.
+{\hfuzz=160pt\begin{keep}[\full]
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\fontsize{7.9}{11.6}\selectfont,keywordstyle=]
+gcc -std=c11 -O2 -I Libraries Evaluation/check.c Libraries/*.c Algorithms/algos_*.c -o check && ./check
+gcc -std=c11 -O2 -I Libraries Evaluation/bench.c Libraries/*.c Algorithms/algos_*.c -o bench && ./bench memoire
+gcc -std=c11 -O2 -I Libraries Evaluation/attack_path.c Libraries/*.c Algorithms/algos_*.c -o attack && ./attack
+python3 Report/source/figures.py
+\end{lstlisting}
+\end{keep}}
+
+% ---------- references, over the full width ----------
+\clearpage
+\section*{References}
+{\setlength{\hsize}{\full}\setlength{\linewidth}{\full}\setlength{\columnsep}{8mm}\setlength{\multicolsep}{3pt}
+\begin{multicols}{2}
+\raggedcolumns\RaggedRight
+\printbibliography[heading=none]
+\end{multicols}}
+
+\end{document}
