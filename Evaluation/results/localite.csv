@@ -1,0 +1,7 @@
+sommets,arcs,ns_par_arc_aleatoire,ns_par_arc_groupe,memes_distances
+1000,8000,1.47,1.13,oui
+2000,16000,2.01,1.45,oui
+4000,32000,3.53,2.36,oui
+8000,64000,8.52,4.62,oui
+16000,128000,14.75,6.91,oui
+32000,256000,17.49,8.44,oui
