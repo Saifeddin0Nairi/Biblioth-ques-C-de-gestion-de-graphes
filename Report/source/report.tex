@@ -225,7 +225,7 @@ Figure~\ref{fig:traversals} runs the three traversals on the network of Figure~\
 \end{figure}
 
 \paragraph{Depth-first search} is recursive and restarts from every vertex not yet visited. On an undirected graph each restart reveals one connected component~\cite{hopcroft1973}.
-\side{Each level of recursion uses the call stack. Compiled without optimisation, a path of about 130,000 vertices exhausts the usual 8~MB.}
+\side[-22pt]{Each level of recursion uses the call stack. A path of about 130,000 vertices exhausts the usual 8~MB under Linux; about 32,000 are enough on Windows (2~MB).}
 New arcs are inserted at the head of a list, so the neighbours of a vertex are visited in the reverse of their insertion order.
 
 \paragraph{Breadth-first search} keeps discovered vertices in a queue, so it reaches them in order of distance~\cite{moore1959}. It returns the number of hops to each vertex, or $-1$ if no path exists. Both connectivity tests use it. A graph is connected if one search from vertex 0 reaches every vertex. A directed graph is strongly connected if a search from \emph{every} vertex does. Tarjan's algorithm would settle the second question in a single depth-first search and also list the components~\cite{tarjan1972}.
@@ -359,13 +359,13 @@ Step 2 closes the gap described in Section~\ref{sec:waist}. One function per lib
 \end{tabularx}}
 \end{table}
 
-\paragraph{Limits of this study.} Times come from one machine and one compiler. The random graphs have almost equal degrees, while real networks often have a few very connected vertices. The Windows version compiles with \mbox{MinGW-w64} but was not run for this report. The attack network is invented, and estimating real efforts is the hard part of such a study.
+\paragraph{Limits of this study.} Times come from one machine and one compiler. The random graphs have almost equal degrees, while real networks often have a few very connected vertices. The Windows programs, built with \mbox{MinGW-w64}, gave the same results under Wine, but were not run on Windows itself. The attack network is invented, and estimating real efforts is the hard part of such a study.
 
 \section{Conclusion}
 The project stores graphs in four ways and runs classical algorithms on them; this report examined what that choice changes. The algorithms depend on the representation at a single point, the visit of neighbours, which makes the library easy to extend (Q1). A test of 148~million comparisons found one defect, now corrected (Q2). Lists suit sparse graphs and traversals, the matrix suits dense graphs and tests of single arcs, and the two need the same memory at a density of 12.5\,\% (Q3). The most useful next step is a neighbour iterator shared by the four libraries: every algorithm could then run on every structure, and the comparison could extend to the algorithms.
 
 \section*{Reproducing the results}
-\noindent From the root of the repository, these commands start the test of Section~\ref{sec:verification}, the measurements of Section~\ref{sec:measurements} (then \code{parcours}, \code{requetes} and \code{localite} in place of \code{memoire}) and the case study of Section~\ref{sec:case}, then redraw the figures.
+\noindent From the root of the repository, these commands start the test of Section~\ref{sec:verification}, the measurements of Section~\ref{sec:measurements} (then \code{parcours}, \code{requetes} and \code{localite} in place of \code{memoire}, which works under Linux only) and the case study of Section~\ref{sec:case}, then redraw the figures.
 {\hfuzz=160pt\begin{keep}[\full]
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\fontsize{7.9}{11.6}\selectfont,keywordstyle=]
 gcc -std=c11 -O2 -I Libraries Evaluation/check.c Libraries/*.c Algorithms/algos_*.c -o check && ./check
