@@ -32,6 +32,19 @@ static void supprimer_arc_une_direction(GrapheValueListe *g, int u, int v) {
     }
 }
 
+/* Set the weight of the stored arc u -> v. Returns 1 if the arc exists, 0 otherwise. */
+static int modifier_poids_une_direction(GrapheValueListe *g, int u, int v, int poids) {
+    ArcValueListe *cur = g->adj[u];
+    while (cur) {
+        if (cur->dest == v) {
+            cur->poids = poids;
+            return 1;
+        }
+        cur = cur->suivant;
+    }
+    return 0;
+}
+
 /* PUBLIC API */
 
 GrapheValueListe *graphe_value_liste_creer(int capacite_initiale, int oriente) {
@@ -188,14 +201,11 @@ void graphe_value_liste_modifier_poids(GrapheValueListe *g, int u, int v, int no
         return;
     }
 
-    /* try to find existing arc */
-    ArcValueListe *cur = g->adj[u];
-    while (cur) {
-        if (cur->dest == v) {
-            cur->poids = nouveau_poids;
-            return;
-        }
-        cur = cur->suivant;
+    /* update existing arc; a non-oriented edge is stored in both lists */
+    if (modifier_poids_une_direction(g, u, v, nouveau_poids)) {
+        if (!g->oriente)
+            modifier_poids_une_direction(g, v, u, nouveau_poids);
+        return;
     }
     /* if not found, add arc */
     graphe_value_liste_ajouter_arc(g, u, v, nouveau_poids);
