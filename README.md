@@ -178,10 +178,10 @@ Memory was measured on 1,000 vertices, and time on 2,000 vertices with 16 arcs e
 
 ```bash
 gcc -std=c11 -O2 -I Libraries Evaluation/bench.c Libraries/*.c Algorithms/algos_*.c -o bench
-./bench memoire
+./bench parcours
 ```
 
-The argument is `memoire` (memory against density), `parcours` (traversal time against size), `requetes` (time of one query) or `localite` (effect of the insertion order).
+The argument is `parcours` (traversal time against size), `requetes` (time of one query), `localite` (effect of the insertion order) or `memoire` (memory against density). The last one works under Linux only, because it reads the counters of the glibc allocator.
 
 ## Why graphs matter
 
@@ -219,12 +219,14 @@ gcc -std=c11 -O2 -I Libraries Evaluation/check.c Libraries/*.c Algorithms/algos_
 
 It exposed one defect, since corrected: in `GrapheValueListe`, `modifier_poids` changed the weight of an undirected edge in one direction only. The test does not cover repeated arcs, loops, failed allocations or graphs of more than 24 vertices.
 
+The Windows programs, built with MinGW-w64, give the same results. They were run with Wine, not on Windows itself.
+
 ## Known limits
 
 - After `supprimer_sommet(v)`, the vertex that had the highest number is called `v`. Update any number that your program keeps.
 - An arc added twice counts once in a matrix and twice in a list.
 - Weights and distances must stay below 10⁹, the value that `dijkstra` uses for "no path".
-- Depth-first search is recursive. A path of about 130,000 vertices exhausts a call stack of 8 MB, the usual limit under Linux.
+- Depth-first search is recursive, so its depth is limited by the call stack. A path of about 130,000 vertices exhausts the usual 8 MB under Linux, and a path of about 32,000 vertices the 2 MB of a Windows program.
 - `ajouter_arc` does not report a failed allocation.
 
 ## Next steps
@@ -246,7 +248,7 @@ In order of expected benefit for the effort, as discussed in Section 9 of the re
 | [`Report/`](Report) | the report, its figures, and in `source/` the LaTeX text and the programs that draw the figures |
 | `graph_project.exe`, `download.jpg` | first Windows build of the demonstration, and a screenshot of its output (December 2025) |
 
-The figures are drawn by a program that calls the library, so they show real results. To rebuild them and the report, you need `rsvg-convert`, LuaLaTeX with Biber, and two Python packages:
+The figures are drawn by a program that calls the library, so they show real results. To rebuild them and the report under Linux, you need `rsvg-convert`, LuaLaTeX with Biber, and two Python packages:
 
 ```bash
 pip install fonttools uharfbuzz

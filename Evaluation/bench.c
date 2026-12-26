@@ -5,8 +5,9 @@
  *   bench requetes     cost of an arc test, an in-degree and a neighbour scan
  *   bench localite     BFS on one graph, arcs inserted in random or grouped order
  *
- * Output is CSV on stdout. Times are CPU times: each value is the median of
- * nine samples, each sample repeating the operation for at least 20 ms.
+ * Output is CSV on stdout. Times are CPU times (elapsed times on Windows): each
+ * value is the median of nine samples, each sample repeating the operation for
+ * at least 20 ms. "memoire" works under Linux only.
  * Graphs are random directed graphs built from a fixed seed.
  */
 #include <stdio.h>
@@ -116,7 +117,7 @@ static int memoire(void) {
 }
 #else
 static int memoire(void) {
-    fprintf(stderr, "memoire: needs glibc 2.33 or later (mallinfo2)\n");
+    fprintf(stderr, "memoire: works under Linux only (mallinfo2, glibc 2.33 or later)\n");
     return 1;
 }
 #endif
