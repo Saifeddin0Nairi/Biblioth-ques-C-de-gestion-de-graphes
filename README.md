@@ -246,7 +246,6 @@ In order of expected benefit for the effort, as discussed in Section 9 of the re
 | [`Algorithms/`](Algorithms) | `algos_non_values.c` (DFS, BFS, connectivity), `algos_values.c` (Dijkstra), `main.c` (demonstration) |
 | [`Evaluation/`](Evaluation) | `check.c` (test), `bench.c` (measurements), `attack_path.c` (application), `results/` (measured values) |
 | [`Report/`](Report) | the report, its figures, and in `source/` the LaTeX text and the programs that draw the figures |
-| `graph_project.exe`, `download.jpg` | first Windows build of the demonstration, and a screenshot of its output (December 2025) |
 
 The figures are drawn by a program that calls the library, so they show real results. To rebuild them and the report under Linux, you need `rsvg-convert`, LuaLaTeX with Biber, and two Python packages:
 
