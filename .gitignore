@@ -1,0 +1,14 @@
+# programs built with the commands of the README
+/graph_demo
+/example
+/example.c
+/bench
+/attack
+/check
+*.exe
+!graph_project.exe
+
+# by-products of the report
+__pycache__/
+Report/source/report.*
+!Report/source/report.tex
