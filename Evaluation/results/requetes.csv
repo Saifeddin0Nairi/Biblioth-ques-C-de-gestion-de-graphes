@@ -1,0 +1,16 @@
+sommets,degre_moyen,operation,ns_liste,ns_matrice
+2000,4,existe_arc,12.8,2.0
+2000,4,degre_entrant,4405.1,6048.9
+2000,4,degre_sortant,4.2,595.5
+2000,16,existe_arc,34.5,2.0
+2000,16,degre_entrant,53442.7,7575.8
+2000,16,degre_sortant,13.0,598.8
+2000,64,existe_arc,139.7,2.1
+2000,64,degre_entrant,423354.2,6534.2
+2000,64,degre_sortant,128.9,586.5
+2000,256,existe_arc,468.9,2.1
+2000,256,degre_entrant,963281.3,7607.6
+2000,256,degre_sortant,438.5,589.4
+2000,1000,existe_arc,1740.6,2.0
+2000,1000,degre_entrant,9358937.5,7311.4
+2000,1000,degre_sortant,1699.6,597.5
