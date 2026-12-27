@@ -255,8 +255,13 @@ python3 Report/source/figures.py
 cd Report/source && latexmk -lualatex report.tex
 ```
 
-## Author
+## Author and licence
 
 Saif Eddin Nairi. Project for the *Graphs and Algorithms* course, Research Master in Software Engineering.
 
-The figures use the typefaces Crimson Pro and Atkinson Hyperlegible (SIL Open Font License) and icons from Lucide (ISC License). Their licences are in [`Report/source/fonts`](Report/source/fonts) and [`Report/source/icons`](Report/source/icons).
+The code and the figures are under the [MIT licence](LICENSE): anyone may reuse them, as long as the copyright notice stays with them. This licence does not cover:
+
+- the text of the report, which may be read and cited (© Saif Eddin Nairi, all rights reserved);
+- the original assignment, which comes from the course;
+- the typefaces Crimson Pro and Atkinson Hyperlegible, under the [SIL Open Font License](Report/source/fonts);
+- the icons, which come from Lucide, under the [ISC License](Report/source/icons).
